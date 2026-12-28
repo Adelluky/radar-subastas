@@ -351,6 +351,61 @@ function datosCsvRadar(texto) {
   return {total:municipios.length,municipios,notas};
 }
 
+async function consultarTodas(path, query, aviso, dashboard, resultado, detener) {
+  const provincias = [...provinciasPanel].sort(([a], [b]) => a.localeCompare(b));
+  const grupos = [];
+  let total = 0, errores = 0, vacias = 0;
+  const resumen = () => `${grupos.length}/${provincias.length} provincias · ${total} oportunidades · ${vacias} sin resultados · ${errores} con error`;
+  const control = new AbortController();
+  detener.hidden = false;
+  detener.onclick = () => control.abort();
+  dashboard.hidden = false;
+  let estado = 'Consulta finalizada';
+
+  for (const [codigo, nombre] of provincias) {
+    const titulo = codigo + ' · ' + nombre;
+    aviso.textContent = 'Consultando ' + titulo + '… ' + resumen();
+    query.set('provincia', codigo);
+    const plazo = setTimeout(() => control.abort('plazo'), 300000);
+    try {
+      const respuesta = await fetch(path + '?' + query, {signal: control.signal});
+      if (!respuesta.ok) throw new Error('HTTP ' + respuesta.status);
+      const datos = await respuesta.json();
+      if (!Array.isArray(datos?.oportunidades)) throw new Error('Respuesta inesperada');
+      const cantidad = datos.oportunidades.length;
+      if (cantidad) {
+        dashboard.append(acordeonResultado(titulo + ' · ' + cantidad, bloqueRadar(datos, resumenRadar[path], true)));
+      } else {
+        dashboard.append(elemento('p', titulo + ' · Sin resultados con estos filtros'));
+        vacias++;
+      }
+      total += cantidad;
+      grupos.push(datos);
+    } catch (error) {
+      if (control.signal.aborted && control.signal.reason !== 'plazo') break;
+      const motivo = control.signal.aborted ? 'Tiempo agotado' : error.message;
+      dashboard.append(elemento('p', titulo + ' · Error · ' + motivo));
+      grupos.push({provincia: codigo, error: motivo});
+      errores++;
+      // El servidor puede seguir trabajando tras perder la conexión.
+      if (control.signal.aborted || error instanceof TypeError || /HTTP (429|503)$/.test(motivo)) {
+        estado = 'Consulta interrumpida en ' + titulo;
+        break;
+      }
+    } finally {
+      clearTimeout(plazo);
+    }
+    if (grupos.length < provincias.length) {
+      aviso.textContent = resumen();
+      await new Promise(resolve => setTimeout(resolve, 1200));
+      if (control.signal.aborted) break;
+    }
+  }
+  if (control.signal.aborted && control.signal.reason !== 'plazo') estado = 'Consulta detenida';
+  aviso.textContent = estado + ' · ' + resumen();
+  resultado.textContent = JSON.stringify(grupos, null, 2);
+}
+
 function montarPanel(spec) {
   function resolver(schema) {
     if (schema.$ref) return spec.components.schemas[schema.$ref.split('/').pop()];
@@ -457,6 +512,16 @@ function montarPanel(spec) {
     const leerCuerpo = modelo ? formulario(modelo.properties, modelo.required || [], form, iniciales) : null;
     const ejecutar = elemento('button', 'Ejecutar consulta');
     ejecutar.type = 'submit';
+    const detener = elemento('button', 'Detener búsqueda');
+    detener.type = 'button';
+    detener.hidden = true;
+    if (path === '/subastas/oportunidades') {
+      const provincia = form.elements.namedItem('provincia');
+      provincia.add(new Option('Todas las provincias (52)', 'todas'), 1);
+      const nota = elemento('p', 'El límite se aplica por provincia antes de filtrar. La búsqueda nacional puede tardar varios minutos. Deja la localidad vacía para cubrir todo el país.');
+      nota.className = 'note';
+      form.append(nota, detener);
+    }
     form.append(ejecutar);
     const aviso = elemento('p');
     aviso.className = 'note';
@@ -475,6 +540,7 @@ function montarPanel(spec) {
     let enlaceCsv;
     form.addEventListener('submit', async event => {
       event.preventDefault();
+      if (ejecutar.disabled) return;
       ejecutar.disabled = true;
       aviso.textContent = 'Consultando…';
       dashboard.hidden = true;
@@ -485,6 +551,12 @@ function montarPanel(spec) {
       if (enlaceCsv) URL.revokeObjectURL(enlaceCsv);
       try {
         const query = new URLSearchParams(leerQuery());
+        if (path === '/subastas/oportunidades' && query.get('provincia') === 'todas') {
+          await consultarTodas(path, query, aviso, dashboard, resultado, detener);
+          resumenOriginal.textContent = 'Ver respuestas por provincia (JSON)';
+          datosOriginales.hidden = false;
+          return;
+        }
         const peticion = {method: method.toUpperCase()};
         if (leerCuerpo) {
           peticion.headers = {'Content-Type':'application/json'};
@@ -516,6 +588,8 @@ function montarPanel(spec) {
       } catch (error) {
         aviso.textContent = 'No se pudo completar la consulta. ' + error.message;
       } finally {
+        detener.hidden = true;
+        detener.onclick = null;
         ejecutar.disabled = false;
       }
     });

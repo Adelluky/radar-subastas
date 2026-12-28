@@ -126,6 +126,30 @@ También calcula el **precio máximo** que puedes pagar sin que el cash-flow se
 vuelva negativo. Con 900 €/mes de alquiler en Madrid: 188.289 €. Por encima de
 esa cifra, cada mes pones dinero.
 
+## Buscar en toda España
+
+En la web, abre **Buscar subastas → Oportunidades** y selecciona **Todas las
+provincias (52)** en Provincia. Deja Localidad en blanco para cubrir todo el
+país. Pulsa **Ejecutar consulta** una vez. El límite se aplica **por provincia
+antes de filtrar**. Por ejemplo, con 20 se revisan hasta 20 fichas en cada una,
+sin reponer las descartadas. Los datos ausentes siguen siendo desconocidos.
+
+Mantén la pestaña abierta. El panel llama a `GET /subastas/oportunidades`
+en serie, del 01 al 52 (incluidas Ceuta y Melilla), con los filtros del inicio
+y una pausa de 1,2 segundos entre provincias. Cada grupo conserva su orden.
+Un error se indica aparte de una búsqueda sin coincidencias. Si falla la
+conexión, llega un HTTP 429 o 503 o una provincia supera cinco minutos,
+la búsqueda se interrumpe. **Detener búsqueda** conserva lo recibido y cancela
+la espera. El servidor puede terminar la provincia en curso. Para repetir
+una provincia, selecciónala individualmente.
+
+Prueba opcional sin servicios externos tras instalar las dependencias del proyecto
+y ejecutar `python -m pip install playwright` y `python -m playwright install chromium`:
+
+```sh
+python -m unittest discover -s tests -p test_nacional.py
+```
+
 ## Endpoints (18)
 
 ```
