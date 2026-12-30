@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Radar de Subastas</title>
-<link rel="preload" href="/fuentes/cormorant-garamond.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/fuentes/oswald-400.woff2" as="font" type="font/woff2" crossorigin>
 <style>
 @font-face {
   font-family: "Cormorant Garamond";
@@ -26,17 +26,28 @@
   font-weight: 400 700;
   font-display: swap;
 }
+@font-face { font-family: "Barlow Condensed"; font-weight: 400; font-display: swap; src: url("/fuentes/barlow-condensed-400.woff2") format("woff2"); }
+@font-face { font-family: "Barlow Condensed"; font-weight: 600; font-display: swap; src: url("/fuentes/barlow-condensed-600.woff2") format("woff2"); }
+@font-face { font-family: "DM Sans"; font-weight: 400; font-display: swap; src: url("/fuentes/dm-sans-400.woff2") format("woff2"); }
+@font-face { font-family: "Roboto"; font-weight: 400; font-display: swap; src: url("/fuentes/roboto-400.woff2") format("woff2"); }
+@font-face { font-family: "Roboto"; font-weight: 700; font-display: swap; src: url("/fuentes/roboto-700.woff2") format("woff2"); }
+@font-face { font-family: "Oswald"; font-weight: 400; font-display: swap; src: url("/fuentes/oswald-400.woff2") format("woff2"); }
+@font-face { font-family: "Oswald"; font-weight: 700; font-display: swap; src: url("/fuentes/oswald-700.woff2") format("woff2"); }
+@font-face { font-family: "Caveat"; font-weight: 400; font-display: swap; src: url("/fuentes/caveat-400.woff2") format("woff2"); }
+@font-face { font-family: "Caveat"; font-weight: 700; font-display: swap; src: url("/fuentes/caveat-700.woff2") format("woff2"); }
 :root {
   color-scheme: light;
   font: 16px/1.5 "Instrument Sans", system-ui, sans-serif;
-  --page: #eee9e2;
-  --surface: #faf7f1;
-  --raised: #e5ddd2;
-  --ink: #27231f;
-  --muted: #625950;
-  --gold: #5a4737;
-  --gold-line: #8d7a67;
-  --line: #cabfb0;
+  --fill: #e9edf1;
+  --steel: #214f7d;
+  --page: #ffffff;
+  --surface: #ffffff;
+  --raised: #e9edf1;
+  --ink: #3c6796;
+  --muted: #4c5865;
+  --accent: #415f7c;
+  --accent-line: #bfbfbf;
+  --line: var(--accent-line);
   --display: "Cormorant Garamond", Georgia, "Times New Roman", serif;
   background: var(--page);
   color: var(--ink);
@@ -52,7 +63,7 @@ header {
   justify-content: space-between;
   gap: 16px;
   padding: 12px 0 27px;
-  border-bottom: 1px solid #292520;
+  border-bottom: 1px solid var(--accent-line);
 }
 h1, h2, .bloque-radar > summary { font-family: var(--display); font-weight: 600; }
 h1 {
@@ -60,15 +71,15 @@ h1 {
   line-height: .98;
   letter-spacing: .045em;
   text-transform: uppercase;
-  color: #201c18;
+  color: var(--ink);
 }
-h1 em { color: var(--gold); font-weight: 500; letter-spacing: .005em; text-transform: none; }
+h1 em { color: var(--accent); font-weight: 500; letter-spacing: .005em; text-transform: none; }
 h2 { font-size: clamp(1.85rem, 4vw, 2.8rem); line-height: 1.05; }
-a, summary { color: var(--gold); }
+a, summary { color: var(--accent); }
 a { text-underline-offset: .22em; }
 header a {
   flex-shrink: 0;
-  border: 1px solid var(--gold-line);
+  border: 1px solid var(--accent-line);
   padding: 9px 12px;
   font-size: .75rem;
   font-weight: 650;
@@ -76,7 +87,7 @@ header a {
   text-decoration: none;
   text-transform: uppercase;
 }
-header a:hover { background: var(--raised); border-color: var(--gold); }
+header a:hover { background: #415f7c; border-color:white; }
 
 #selector-consultas { margin: 14px 0 20px; }
 #selector-consultas > summary {
@@ -84,16 +95,16 @@ header a:hover { background: var(--raised); border-color: var(--gold); }
   flex-wrap: wrap;
   align-items: baseline;
   gap: 6px 13px;
-  background: #292521;
-  color: #faf7f1;
+  background: var(--steel);
+  color: white;
   padding: 11px 15px;
 }
 #selector-consultas > summary span:first-child { font-size: .76rem; letter-spacing: .12em; text-transform: uppercase; }
 #consulta-activa { font-family: var(--display); font-size: 1.32rem; font-weight: 600; }
-#operations { background: var(--surface); border: 1px solid #292520; border-top: 0; padding: 7px 15px 10px; }
+#operations { background: var(--surface); border: 1px solid var(--accent-line); border-top: 0; padding: 7px 15px 10px; }
 #operations details + details { border-top: 1px solid var(--line); }
 #operations details > summary { padding: 9px 0; font-family: var(--display); font-size: 1.28rem; font-weight: 600; }
-#operations details > summary::marker { color: var(--gold); }
+#operations details > summary::marker { color: var(--accent); }
 #operations button {
   display: block;
   width: calc(100% - 20px);
@@ -108,14 +119,14 @@ header a:hover { background: var(--raised); border-color: var(--gold); }
   letter-spacing: 0;
   font-size: .89rem;
 }
-#operations button[aria-current] { background: var(--raised); border-left: 2px solid #292520; }
+#operations button[aria-current] { background: var(--raised); border-left: 2px solid var(--accent-line); }
 
 form, .results {
   min-width: 0;
   margin-bottom: 18px;
   padding: clamp(16px, 3.4vw, 36px);
   border: 1px solid var(--line);
-  border-top-color: var(--gold-line);
+  border-top-color: var(--accent-line);
   background: var(--surface);
 }
 .results > h2 + p { margin-top: 8px; color: var(--muted); }
@@ -131,18 +142,17 @@ label { display: grid; align-content: start; gap: 6px; font-size: .88rem; font-w
 input, select, button { min-height: 43px; border-radius: 0; font: inherit; }
 input, select {
   width: 100%;
-  border: 1px solid var(--line);
-  border-bottom-color: var(--gold-line);
+  border: 1px solid var(--accent-line);
   background: var(--page);
   color: var(--ink);
   padding: 8px 10px;
   font-size: .91rem;
 }
-input[type=checkbox] { accent-color: var(--gold); }
+input[type=checkbox] { accent-color: var(--accent); }
 button {
-  border: 1px solid var(--gold-line);
+  border: 1px solid var(--accent-line);
   background: transparent;
-  color: var(--gold);
+  color: var(--accent);
   padding: 8px 18px;
   font-size: .79rem;
   font-weight: 700;
@@ -150,10 +160,14 @@ button {
   text-transform: uppercase;
   cursor: pointer;
 }
-button:hover:not(:disabled) { border-color: var(--gold); background: #e4dacf; }
+button:hover:not(:disabled) { border-color: var(--accent); background: var(--raised); }
+form > button[type="submit"] { background: var(--steel); color: white; }
+form > button[type="submit"]:hover:not(:disabled),
+#selector-consultas > summary:hover { background: #4b6681; }
+input::placeholder { color: var(--muted); }
 button:disabled { opacity: .65; cursor: wait; }
 :where(a, button, input, select, summary):focus-visible {
-  outline: 2px solid var(--gold);
+  outline: 2px solid var(--accent);
   outline-offset: 3px;
 }
 .note, #status, small { color: var(--muted); font-size: .83rem; }
@@ -169,7 +183,7 @@ legend input[type=checkbox] { width: auto; min-height: auto; margin: 0; }
 .table { overflow: auto; }
 table { border-collapse: collapse; width: 100%; text-align: left; font-size: .88rem; }
 th, td { padding: 10px; border-bottom: 1px solid var(--line); vertical-align: top; }
-th { background: var(--raised); color: var(--gold); white-space: nowrap; }
+th { background: var(--raised); color: var(--accent); white-space: nowrap; }
 tbody tr:hover { background: var(--raised); }
 td:not(:first-child) { white-space: nowrap; }
 td:first-child { min-width: 185px; }
@@ -181,7 +195,7 @@ pre { background: var(--page); padding: 14px; border: 1px solid var(--line); max
   gap: 10px;
   margin: 12px 0;
 }
-.indicadores-radar > div { background: var(--page); border: 1px solid var(--line); border-top-color: var(--gold-line); padding: 12px; overflow-wrap: anywhere; }
+.indicadores-radar > div { background: var(--page); border: 1px solid var(--line); border-top-color: var(--accent-line); padding: 12px; overflow-wrap: anywhere; }
 .indicadores-radar dt { color: var(--muted); font-size: .81rem; }
 .indicadores-radar dd { margin: 3px 0 0; font-size: 1.15rem; font-weight: 650; font-variant-numeric: tabular-nums; }
 .ficha-radar { display: grid; grid-template-columns: minmax(96px, 1fr) minmax(0, 3fr); gap: 5px 12px; font-size: .91rem; }
@@ -200,9 +214,9 @@ pre { background: var(--page); padding: 14px; border: 1px solid var(--line); max
 .tabla-radar td:first-child { min-width: 110px; }
 .tabla-radar caption { text-align: left; font-size: .84rem; color: var(--muted); margin-bottom: 6px; }
 .tabla-radar th button { color: inherit; background: transparent; border: 0; padding: 0; min-height: 28px; text-align: left; letter-spacing: 0; text-transform: none; }
-.tabla-radar th[aria-sort] { background: #d8cabc; }
-.saldo-negativo { color: #973d32; font-weight: 650; }
-.saldo-positivo { color: var(--gold); font-weight: 650; }
+.tabla-radar th[aria-sort] { background: #d5dee7; }
+.saldo-negativo { color: #993e36; font-weight: 650; }
+.saldo-positivo { color: var(--accent); font-weight: 650; }
 summary { cursor: pointer; }
 [hidden] { display: none !important; }
 @media (max-width: 550px) {
@@ -212,11 +226,51 @@ summary { cursor: pointer; }
   .results > form { padding: 12px; }
   #operations { padding-inline: 10px; }
 }
+.filters select, .filters input {
+ background: var(--fill);
+ color: var(--ink);
+ border-color: var(--line);
+}
+.filters select option, .filters select optgroup { background:white; color:#3c6796 }
+.filters input::placeholder {color:#333d47}
+.filters :is(input,select):focus {background:white; border-color:var(--steel)}
+form > button, #operations button[aria-current] {
+ background:var(--steel);color:white;border-color:var(--steel);
+}
+form > button:hover:not(:disabled), #operations button[aria-current]:hover {background:#496581;color:white}
+
+
+body {display:flex;flex-direction:column;min-height:100vh}
+main {width:100%;margin:0 auto;flex:1;padding-block:10px 36px}
+header,footer {
+ display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;
+ gap:12px;background:var(--steel);color:white;border:0;
+ padding-inline:max(clamp(16px,4vw,52px),calc(50% - 588px));
+}
+header {padding-block:26px}
+header h1,header h1 em,header a,footer a {color:white}
+footer {padding-block:20px;font-size:.9rem}
+footer span {font-family:var(--display);font-size:1.35rem;font-weight:600}
+footer a {text-underline-offset:4px}
+header a, footer a { color:white; border-color:white; }
+header a:focus-visible, footer a:focus-visible { outline-color:white; }
+header h1, header h1 em, table, table button, .ficha-radar, .indicadores-radar dd { font-family: Oswald, sans-serif; }
+header h1, header h1 em { font-weight:400; }
+h2, .acordeon-radar > summary, #consulta-activa { font-family: Roboto, sans-serif; font-weight:700; }
+footer span, footer a { font-family: Roboto, sans-serif; }
+main > p, #status, .results p, form button, #operations button { font-family: Caveat, cursive; }
+form label, form option, form label small {
+  font: 400 14px/1.5 "Barlow Condensed", sans-serif;
+  text-align:left;
+}
+form label { font-weight:600; }
+form label small { font-size:12px; }
+form input, form select { font:400 15px/1.5 "DM Sans", sans-serif; text-align:left; }
 </style>
 </head>
 <body>
+<header id="inicio"><h1>Radar de <em>Subastas</em></h1><a href="/docs">Panel técnico</a></header>
 <main>
-<header><h1>Radar de <em>Subastas</em></h1><a href="/docs">Panel técnico</a></header>
 <details id="selector-consultas">
   <summary><span>Consultas</span><span id="consulta-activa">Buscador rápido</span></summary>
   <nav id="operations" aria-label="Consultas disponibles">
@@ -301,6 +355,7 @@ summary { cursor: pointer; }
 </div>
 <div id="operation-panel" role="region" hidden></div>
 </main>
+<footer><span>Radar de Subastas</span><a href="#inicio">Volver arriba ↑</a></footer>
 <script defer src="/panel.js?v=__VERSION_PANEL__"></script>
 <script>
 const municipios = {madrid: ['28','Madrid'], barcelona: ['08','Barcelona'], bilbao: ['48','Bilbao'], sevilla: ['41','Sevilla']};
