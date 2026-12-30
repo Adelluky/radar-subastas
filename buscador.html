@@ -213,6 +213,32 @@ pre { background: var(--page); padding: 14px; border: 1px solid var(--line); max
 .acordeon-radar[open] > summary::after, #selector-consultas[open] > summary::after { content: "−"; }
 .tabla-radar td { white-space: normal; min-width: 92px; }
 .tabla-radar td:first-child { min-width: 110px; }
+/* El detalle ocupa la fila completa y sigue visible al desplazar la tabla. */
+.tabla-radar { container-type: inline-size; }
+.tabla-radar .boton-ficha {
+  font: 600 .85rem Roboto, sans-serif;
+  text-transform: none;
+  letter-spacing: normal;
+  white-space: nowrap;
+  min-height: 32px;
+  min-width: 100px;
+  padding: 6px 10px;
+  color: var(--steel);
+}
+.boton-ficha[aria-expanded="true"]::before { content: "− "; }
+.boton-ficha[aria-expanded="false"]::before { content: "+ "; }
+.tabla-radar td.detalle-ficha { padding: 0; background: var(--raised); }
+.detalle-ficha > div {
+  position: sticky;
+  left: 0;
+  max-width: 100cqi;
+  padding: 14px;
+  border-left: 3px solid var(--steel);
+  overflow-wrap: anywhere;
+}
+.detalle-ficha .indicadores-radar { margin: 0; grid-template-columns: repeat(auto-fit, minmax(min(100%, 195px), 1fr)); }
+.detalle-ficha .indicadores-radar dt { font: 400 .85rem Roboto, sans-serif; }
+.detalle-ficha .indicadores-radar dd { font-size: 1rem; }
 .tabla-radar caption { text-align: left; font-size: .84rem; color: var(--muted); margin-bottom: 6px; }
 .tabla-radar th button { color: inherit; background: transparent; border: 0; padding: 0; min-height: 28px; text-align: left; letter-spacing: 0; text-transform: none; }
 .tabla-radar th[aria-sort] { background: #d5dee7; }
@@ -347,7 +373,7 @@ form input, form select { font:400 15px/1.5 "DM Sans", sans-serif; text-align:le
     <summary>Fichas encontradas</summary>
     <div class="table acordeon-contenido">
     <table>
-      <thead><tr><th>Localidad y ficha</th><th>Valor de subasta</th><th>Tasación</th><th>Depósito</th><th>Fecha de cierre</th><th>Visitable</th><th>Riesgo</th></tr></thead>
+      <thead><tr><th>Localidad y ficha</th><th>Valor de subasta</th><th>Tasación</th><th>Valor reclamado</th><th>Fecha de cierre</th><th>Visitable</th><th>Riesgo</th></tr></thead>
       <tbody id="rows"></tbody>
     </table>
     </div>
@@ -411,7 +437,7 @@ function pintar(item) {
   lugar.append(detalle);
   const cierre = Date.parse(item.fecha_fin);
   const campos = [
-    dinero(item.valor_subasta), dinero(item.tasacion > 0 ? item.tasacion : null), dinero(item.deposito),
+    dinero(item.valor_subasta), dinero(item.tasacion > 0 ? item.tasacion : null), dinero(item.cantidad_reclamada),
     Number.isFinite(cierre) ? fecha.format(cierre) : 'Sin dato',
     {si:'Sí', no:'No', unknown:'Sin confirmar'}[visita(item.visitable)],
     item.riesgo_puntuacion == null ? 'Sin dato' : item.riesgo_puntuacion + ' / 100'

@@ -107,7 +107,7 @@ function elemento(etiqueta, texto) {
   return nodo;
 }
 
-const columnasSubasta = ['identificador','localidad','direccion','valor_subasta','tasacion','deposito',
+const columnasSubasta = ['identificador','localidad','direccion','valor_subasta','tasacion','cantidad_reclamada',
   'fecha_fin','visitable','riesgo_puntuacion','capital_necesario_estimado'];
 const columnasMunicipio = ['nombre','provincia','alquiler_mensual','precio_vivienda','cuota_hipoteca_mensual',
   'cash_flow_mensual','rentabilidad_neta','capital_necesario','entrada_minima_pct'];
@@ -126,7 +126,7 @@ const indicadoresRadar = {
   valoracion: ['valor_mercado_estimado','alquiler_mensual','descuento_pct'],
   riesgo: ['nivel','puntuacion'],
   metricas_inversor: ['dscr','dscr_veredicto','ocupacion_minima_pct','per_inmobiliario'],
-  subasta: ['identificador','valor_subasta','deposito','fecha_fin'],
+  subasta: ['identificador','valor_subasta','cantidad_reclamada','fecha_fin'],
   contexto_zona: ['municipio','zona_tensionada_certeza','renta_hogar_anual','ite_situacion'],
   precio_vs_alquiler: ['anio','variacion_alquiler_pct','variacion_precio_pct','brecha_pp']
 };
@@ -148,7 +148,7 @@ const resumenRadar = {
 };
 
 const etiquetasRadar = {
-  direccion:'Dirección', tasacion:'Tasación', valor_subasta:'Valor de subasta', fecha_fin:'Fecha de cierre', identificador:'Ficha del BOE',
+  cantidad_reclamada:'Valor reclamado', deposito:'Depósito', direccion:'Dirección', tasacion:'Tasación', valor_subasta:'Valor de subasta', fecha_fin:'Fecha de cierre', identificador:'Ficha del BOE',
   cash_flow_mensual:'Flujo de caja mensual', capital_aportado:'Capital propio aportado',
   capital_necesario_estimado:'Capital inicial estimado', precio_maximo_cash_flow_cero:'Precio máximo con flujo de caja cero',
   riesgo_puntuacion:'Riesgo (0–100)', puntuacion:'Puntuación', dscr:'Cobertura de deuda (DSCR)',
@@ -184,7 +184,7 @@ function valorRadar(clave, valor) {
   if (/^(anio|año)/.test(clave) && /^(anio|anio_construccion|alquiler_anio)$/.test(clave)) return String(valor);
   if (/superficie/.test(clave)) return numeroRadar.format(valor) + ' m²';
   if (/precio_m2|alquiler_m2/.test(clave)) return monedaRadar.format(valor) + '/m²';
-  if (/^(precio_|valor_subasta|valor_mercado|tasacion|deposito|cash_flow|cuota_|capital_|alquiler_mensual|renta_hogar|inversion_total|hipoteca$|entrada_minima_euros|gastos_|ingresos_|beneficio_|irpf_estimado|itp$|reforma$)/.test(clave)) return monedaRadar.format(valor);
+  if (/^(precio_|valor_subasta|valor_mercado|tasacion|cantidad_reclamada|deposito|cash_flow|cuota_|capital_|alquiler_mensual|renta_hogar|inversion_total|hipoteca$|entrada_minima_euros|gastos_|ingresos_|beneficio_|irpf_estimado|itp$|reforma$)/.test(clave)) return monedaRadar.format(valor);
   return numeroRadar.format(valor);
 }
 
@@ -204,6 +204,8 @@ function lecturaRadar(clave, valor) {
   return salida;
 }
 
+let numeroFicha = 0;
+
 function tablaRadar(clave, filas) {
   const contenedor = elemento('div');
   contenedor.className = 'table tabla-radar';
@@ -222,14 +224,28 @@ function tablaRadar(clave, filas) {
       const tr = cuerpo.insertRow();
       for (const c of columnas) tr.insertCell().append(contenidoRadar(c, fila[c]));
       if (detalles.length) {
-        const desplegable = elemento('details');
-        desplegable.append(elemento('summary','Ver ficha'));
-        desplegable.addEventListener('toggle', () => {
-          if (desplegable.open && desplegable.childElementCount === 1) {
-            desplegable.append(bloqueRadar(Object.fromEntries(detalles.map(c => [c,fila[c]]))));
+        const boton = elemento('button', 'Ver ficha');
+        boton.type = 'button';
+        boton.className = 'boton-ficha';
+        tr.insertCell().append(boton);
+
+        const detalle = cuerpo.insertRow();
+        detalle.hidden = true;
+        detalle.id = 'detalle-ficha-' + ++numeroFicha;
+        const celda = detalle.insertCell();
+        celda.colSpan = tr.cells.length;
+        celda.className = 'detalle-ficha';
+        boton.setAttribute('aria-controls', detalle.id);
+        boton.setAttribute('aria-expanded', 'false');
+        boton.addEventListener('click', () => {
+          if (!celda.childElementCount) {
+            const datos = Object.fromEntries(detalles.map(c => [c, fila[c]]));
+            celda.append(bloqueRadar(datos));
           }
+          detalle.hidden = !detalle.hidden;
+          boton.setAttribute('aria-expanded', String(!detalle.hidden));
+          boton.textContent = detalle.hidden ? 'Ver ficha' : 'Cerrar ficha';
         });
-        tr.insertCell().append(desplegable);
       }
     }
   }
