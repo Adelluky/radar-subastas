@@ -293,6 +293,8 @@ form label, form option, form label small {
 form label { font-weight:600; }
 form label small { font-size:12px; }
 form input, form select { font:400 15px/1.5 "DM Sans", sans-serif; text-align:left; }
+td.descripcion-boe { white-space: normal; min-width: 190px; width: 26%; overflow-wrap: anywhere; }
+.descripcion-boe button { min-height: 28px; padding: 0; border: 0; text-transform: none; font: 500 .85rem Roboto, sans-serif; cursor: pointer; }
 </style>
 </head>
 <body>
@@ -373,7 +375,7 @@ form input, form select { font:400 15px/1.5 "DM Sans", sans-serif; text-align:le
     <summary>Fichas encontradas</summary>
     <div class="table acordeon-contenido">
     <table>
-      <thead><tr><th>Localidad y ficha</th><th>Valor de subasta</th><th>Tasación</th><th>Valor reclamado</th><th>Fecha de cierre</th><th>Visitable</th><th>Riesgo</th></tr></thead>
+      <thead><tr><th>Localidad y ficha</th><th>Descripción</th><th>Valor de subasta</th><th>Valor reclamado</th><th>Fecha de cierre</th><th>Riesgo</th></tr></thead>
       <tbody id="rows"></tbody>
     </table>
     </div>
@@ -423,6 +425,29 @@ async function consultar([provincia, localidad], options) {
     (!localidad || normaliza(localidad) === normaliza(item.localidad)) && coincide(item, options));
 }
 
+function mostrarDescripcion(celda, valor) {
+  celda.className = 'descripcion-boe';
+  const texto = valor?.trim() || 'Sin dato';
+  if (texto.length <= 135) {
+    celda.textContent = texto;
+    return;
+  }
+  const contenido = document.createElement('div');
+  const breve = texto.slice(0, 135).replace(/\s+\S*$/, '') + '…';
+  contenido.textContent = breve;
+  const boton = document.createElement('button');
+  boton.type = 'button';
+  boton.textContent = 'Leer más';
+  boton.setAttribute('aria-expanded', 'false');
+  boton.addEventListener('click', () => {
+    const abrir = boton.getAttribute('aria-expanded') === 'false';
+    contenido.textContent = abrir ? texto : breve;
+    boton.textContent = abrir ? 'Leer menos' : 'Leer más';
+    boton.setAttribute('aria-expanded', String(abrir));
+  });
+  celda.append(contenido, boton);
+}
+
 function pintar(item) {
   const row = rows.insertRow();
   const lugar = row.insertCell();
@@ -435,11 +460,11 @@ function pintar(item) {
   const detalle = document.createElement('small');
   detalle.textContent = item.direccion || item.identificador;
   lugar.append(detalle);
+  mostrarDescripcion(row.insertCell(), item.descripcion);
   const cierre = Date.parse(item.fecha_fin);
   const campos = [
-    dinero(item.valor_subasta), dinero(item.tasacion > 0 ? item.tasacion : null), dinero(item.cantidad_reclamada),
+    dinero(item.valor_subasta), dinero(item.cantidad_reclamada),
     Number.isFinite(cierre) ? fecha.format(cierre) : 'Sin dato',
-    {si:'Sí', no:'No', unknown:'Sin confirmar'}[visita(item.visitable)],
     item.riesgo_puntuacion == null ? 'Sin dato' : item.riesgo_puntuacion + ' / 100'
   ];
   for (const campo of campos) row.insertCell().textContent = campo;

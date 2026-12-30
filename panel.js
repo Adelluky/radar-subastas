@@ -107,8 +107,8 @@ function elemento(etiqueta, texto) {
   return nodo;
 }
 
-const columnasSubasta = ['identificador','localidad','direccion','valor_subasta','tasacion','cantidad_reclamada',
-  'fecha_fin','visitable','riesgo_puntuacion','capital_necesario_estimado'];
+const columnasSubasta = ['identificador','localidad','direccion','descripcion','valor_subasta','cantidad_reclamada',
+  'fecha_fin','riesgo_puntuacion','capital_necesario_estimado'];
 const columnasMunicipio = ['nombre','provincia','alquiler_mensual','precio_vivienda','cuota_hipoteca_mensual',
   'cash_flow_mensual','rentabilidad_neta','capital_necesario','entrada_minima_pct'];
 const tablasRadar = {
@@ -148,7 +148,7 @@ const resumenRadar = {
 };
 
 const etiquetasRadar = {
-  cantidad_reclamada:'Valor reclamado', deposito:'Depósito', direccion:'Dirección', tasacion:'Tasación', valor_subasta:'Valor de subasta', fecha_fin:'Fecha de cierre', identificador:'Ficha del BOE',
+  cantidad_reclamada:'Valor reclamado', deposito:'Depósito', direccion:'Dirección', descripcion:'Descripción', tasacion:'Tasación', valor_subasta:'Valor de subasta', fecha_fin:'Fecha de cierre', identificador:'Ficha del BOE',
   cash_flow_mensual:'Flujo de caja mensual', capital_aportado:'Capital propio aportado',
   capital_necesario_estimado:'Capital inicial estimado', precio_maximo_cash_flow_cero:'Precio máximo con flujo de caja cero',
   riesgo_puntuacion:'Riesgo (0–100)', puntuacion:'Puntuación', dscr:'Cobertura de deuda (DSCR)',
@@ -222,7 +222,11 @@ function tablaRadar(clave, filas) {
     cuerpo.replaceChildren();
     for (const fila of ordenadas) {
       const tr = cuerpo.insertRow();
-      for (const c of columnas) tr.insertCell().append(contenidoRadar(c, fila[c]));
+      for (const c of columnas) {
+        const celda = tr.insertCell();
+        if (c === 'descripcion') mostrarDescripcion(celda, fila[c]);
+        else celda.append(contenidoRadar(c, fila[c]));
+      }
       if (detalles.length) {
         const boton = elemento('button', 'Ver ficha');
         boton.type = 'button';
